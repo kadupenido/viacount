@@ -1,0 +1,47 @@
+# Se a RTSP só funcionar na rede do host, descomente a linha abaixo e remova `ports:`.
+#    network_mode: host
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: viacount-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-viacount}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-viacount}
+      POSTGRES_DB: ${POSTGRES_DB:-viacount}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-viacount} -d ${POSTGRES_DB:-viacount}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  viacount:
+    build: .
+    image: viacount:latest
+    container_name: viacount
+    restart: unless-stopped
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      CONFIG_PATH: /app/config/default.yaml
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://viacount:viacount@postgres:5432/viacount}
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility,video
+    ports:
+      - "${VIACOUNT_PORT:-8000}:8000"
+    volumes:
+      - ./config:/app/config
+      - ./web/static:/app/web/static:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    gpus: all
+
+volumes:
+  postgres_data:

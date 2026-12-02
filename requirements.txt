@@ -1,0 +1,12 @@
+opencv-python-headless>=4.8
+# ultralytics também puxa opencv-python. Depois do install, fique só com o headless:
+# pip uninstall -y opencv-python && pip install --force-reinstall opencv-python-headless
+ultralytics>=8.3
+lap>=0.5.12
+fastapi>=0.115
+uvicorn[standard]>=0.32
+pyyaml>=6.0
+python-dotenv>=1.0
+numpy>=1.24
+sqlalchemy>=2.0
+psycopg[binary]>=3.1

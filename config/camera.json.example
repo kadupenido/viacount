@@ -1,0 +1,4 @@
+{
+  "rtsp_url": "rtsp://usuario:senha@192.168.0.100:554/cam/realmonitor?channel=1&subtype=1",
+  "updated_at": null
+}

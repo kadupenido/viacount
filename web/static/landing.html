@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ViaCount — Contagem de veículos na via</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="/static/theme.js"></script>
+</head>
+<body class="auth-page landing-page">
+  <header class="landing-header">
+    <div class="brand landing-brand">
+      <span class="brand-mark">Via</span>
+      <span class="landing-logo-text">Count</span>
+    </div>
+    <div class="landing-header-actions">
+      <button type="button" class="btn btn-icon" data-theme-toggle aria-label="Alternar tema">
+        <svg class="icon icon-theme-sun" aria-hidden="true" hidden><use href="/static/icons.svg#icon-sun"></use></svg>
+        <svg class="icon icon-theme-moon" aria-hidden="true"><use href="/static/icons.svg#icon-moon"></use></svg>
+      </button>
+      <a class="btn btn-primary" href="/login">Entrar</a>
+    </div>
+  </header>
+
+  <main class="landing-main">
+    <section class="landing-hero">
+      <p class="landing-kicker">Visão computacional em tempo real</p>
+      <h1 class="landing-title">Contagem de veículos na via</h1>
+      <p class="landing-lead">
+        Fluxo RTSP, detecção YOLO, rastreamento ByteTrack e painel ao vivo com histórico
+        no dashboard — tudo em um único sistema local.
+      </p>
+      <div class="landing-cta-row">
+        <a class="btn btn-primary btn-lg" href="/login">Acessar o painel</a>
+      </div>
+    </section>
+
+    <section class="landing-features" aria-label="Recursos">
+      <article class="landing-feature-card">
+        <h2 class="landing-feature-title">Ao vivo</h2>
+        <p class="meta">Stream MJPEG, métricas por WebSocket e contagem por linha ou movimento na ROI.</p>
+      </article>
+      <article class="landing-feature-card">
+        <h2 class="landing-feature-title">Dashboard</h2>
+        <p class="meta">Fluxo, composição, velocidade e congestionamento com dados persistidos em PostgreSQL.</p>
+      </article>
+      <article class="landing-feature-card">
+        <h2 class="landing-feature-title">Calibração</h2>
+        <p class="meta">Configure faixas e escala no painel sem editar arquivos à mão.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <p class="meta">Acesso restrito — credenciais definidas no servidor (.env).</p>
+  </footer>
+</body>
+</html>

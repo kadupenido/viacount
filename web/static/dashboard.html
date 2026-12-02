@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Dashboard — ViaCount</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="/static/theme.js"></script>
+  <script src="/static/auth.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" defer></script>
+  <script src="/static/dashboard.js" defer></script>
+</head>
+<body class="dashboard-body has-tabbar">
+  <header class="app-header">
+    <div class="app-header-main">
+      <div class="brand">
+        <span class="brand-mark">Via</span>
+        <h1 class="app-header-title">Dashboard de tráfego</h1>
+      </div>
+      <p id="dash-period-label" class="app-header-sub dash-period">—</p>
+    </div>
+    <div class="app-header-actions">
+      <nav class="app-nav-desktop" aria-label="Principal">
+        <a class="btn" href="/live">
+          <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#icon-live"></use></svg>
+          Ao vivo
+        </a>
+        <a class="btn is-active" href="/dashboard" aria-current="page">
+          <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#icon-chart"></use></svg>
+          Dashboard
+        </a>
+      </nav>
+      <label class="dash-range">
+        <span class="kicker">Período</span>
+        <select id="range-preset">
+          <option value="24h">Últimas 24 h</option>
+          <option value="7d">Últimos 7 dias</option>
+        </select>
+      </label>
+      <p id="dash-updated" class="dash-updated" aria-live="polite">—</p>
+      <button id="logout-btn" type="button" class="btn" title="Sair">
+        Sair
+      </button>
+      <button type="button" class="btn btn-icon" data-theme-toggle aria-label="Alternar tema">
+        <svg class="icon icon-theme-sun" aria-hidden="true" hidden><use href="/static/icons.svg#icon-sun"></use></svg>
+        <svg class="icon icon-theme-moon" aria-hidden="true"><use href="/static/icons.svg#icon-moon"></use></svg>
+      </button>
+    </div>
+  </header>
+
+  <p id="dash-error" class="error dash-banner" hidden></p>
+  <p id="dash-db" class="note dash-banner" hidden></p>
+
+  <div class="dash-main-wrap">
+    <div id="dash-loading" class="dash-loading" hidden aria-busy="true">
+      <div class="dash-skeleton-grid" aria-hidden="true">
+        <div class="dash-skeleton"></div>
+        <div class="dash-skeleton"></div>
+        <div class="dash-skeleton"></div>
+        <div class="dash-skeleton"></div>
+      </div>
+      <span class="dash-loading-text">Atualizando dados…</span>
+    </div>
+
+    <main class="dash-grid">
+      <section class="dash-kpi-row dash-span-full">
+        <article class="dash-metric dash-metric--accent">
+          <div class="dash-metric-head">
+            <svg class="icon dash-metric-icon" aria-hidden="true"><use href="/static/icons.svg#icon-vehicle"></use></svg>
+            <p class="kicker">Total</p>
+          </div>
+          <p id="sum-total" class="dash-metric-value">—</p>
+          <p class="dash-metric-sub">veículos no período</p>
+        </article>
+        <article class="dash-metric dash-metric--in">
+          <div class="dash-metric-head">
+            <p id="sum-in-label" class="kicker">Entrada</p>
+          </div>
+          <p id="sum-in" class="dash-metric-value in">0</p>
+        </article>
+        <article class="dash-metric dash-metric--out">
+          <div class="dash-metric-head">
+            <p id="sum-out-label" class="kicker">Saída</p>
+          </div>
+          <p id="sum-out" class="dash-metric-value out">0</p>
+        </article>
+        <article class="dash-metric">
+          <div class="dash-metric-head">
+            <svg class="icon dash-metric-icon" aria-hidden="true"><use href="/static/icons.svg#icon-truck"></use></svg>
+            <p class="kicker">Ônibus + caminhões</p>
+          </div>
+          <p id="sum-heavy-pct" class="dash-metric-value">—</p>
+          <p id="sum-heavy" class="dash-metric-sub">—</p>
+        </article>
+      </section>
+
+      <section class="dash-card dash-span-full dash-card--hero">
+        <header class="dash-card-head">
+          <div>
+            <h2 class="dash-card-title">Veículos por hora do dia</h2>
+            <p class="dash-card-desc">Total de passagens em cada horário (fuso America/Sao_Paulo), somado no período.</p>
+          </div>
+        </header>
+        <div class="dash-chart-wrap dash-chart-wrap--tall">
+          <canvas id="chart-hour-of-day"></canvas>
+        </div>
+      </section>
+
+      <section class="dash-card dash-span-2 dash-card--flow">
+        <header class="dash-card-head">
+          <h2 class="dash-card-title">Fluxo por sentido</h2>
+        </header>
+        <div class="dash-chart-wrap">
+          <canvas id="chart-flow"></canvas>
+        </div>
+      </section>
+
+      <section class="dash-card dash-card--class">
+        <header class="dash-card-head">
+          <h2 class="dash-card-title">Composição (classe)</h2>
+        </header>
+        <div class="dash-chart-wrap">
+          <canvas id="chart-class"></canvas>
+        </div>
+      </section>
+
+      <section class="dash-card dash-card--color">
+        <header class="dash-card-head">
+          <h2 class="dash-card-title">Cor do veículo</h2>
+        </header>
+        <div class="dash-chart-wrap">
+          <canvas id="chart-color"></canvas>
+        </div>
+      </section>
+
+      <section class="dash-card dash-card--speed">
+        <header class="dash-card-head">
+          <h2 class="dash-card-title">Velocidade estimada <span class="dash-unit">(km/h)</span></h2>
+        </header>
+        <p id="speed-notice" class="dash-note" hidden></p>
+        <div class="dash-chart-wrap">
+          <canvas id="chart-speed"></canvas>
+        </div>
+      </section>
+
+      <section class="dash-card dash-span-2 dash-card--heavy">
+        <header class="dash-card-head">
+          <h2 class="dash-card-title">% pesados por horário</h2>
+        </header>
+        <div class="dash-chart-wrap">
+          <canvas id="chart-heavy"></canvas>
+        </div>
+      </section>
+
+      <section class="dash-card dash-span-full dash-card--congestion">
+        <header class="dash-card-head">
+          <h2 class="dash-card-title">Congestionamento</h2>
+        </header>
+        <div class="dash-chart-wrap">
+          <canvas id="chart-congestion"></canvas>
+        </div>
+        <p id="congestion-latest" class="meta dash-footnote">—</p>
+      </section>
+    </main>
+  </div>
+
+  <nav class="app-tabbar" aria-label="Navegação principal">
+    <a href="/live">
+      <svg class="icon icon--lg" aria-hidden="true"><use href="/static/icons.svg#icon-live"></use></svg>
+      Ao vivo
+    </a>
+    <a class="is-active" href="/dashboard" aria-current="page">
+      <svg class="icon icon--lg" aria-hidden="true"><use href="/static/icons.svg#icon-chart"></use></svg>
+      Dashboard
+    </a>
+  </nav>
+</body>
+</html>

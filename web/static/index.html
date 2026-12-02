@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Ao vivo — ViaCount</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="/static/theme.js"></script>
+</head>
+<body class="has-tabbar">
+  <header class="app-header">
+    <div class="app-header-main">
+      <div class="brand">
+        <span class="brand-mark">Via</span>
+        <h1 class="app-header-title">Ao vivo</h1>
+      </div>
+    </div>
+    <div class="app-header-actions">
+      <span id="camera" class="status-pill" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="status-text">Conectando</span>
+      </span>
+      <span id="calib-status" class="pill" hidden>Calibrado</span>
+      <nav class="app-nav-desktop" aria-label="Principal">
+        <a class="btn is-active" href="/live" aria-current="page">
+          <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#icon-live"></use></svg>
+          Ao vivo
+        </a>
+        <a class="btn" href="/dashboard">
+          <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#icon-chart"></use></svg>
+          Dashboard
+        </a>
+      </nav>
+      <button id="logout-btn" type="button" class="btn" title="Sair">
+        Sair
+      </button>
+      <button type="button" class="btn btn-icon" data-theme-toggle aria-label="Alternar tema">
+        <svg class="icon icon-theme-sun" aria-hidden="true" hidden><use href="/static/icons.svg#icon-sun"></use></svg>
+        <svg class="icon icon-theme-moon" aria-hidden="true"><use href="/static/icons.svg#icon-moon"></use></svg>
+      </button>
+      <details class="app-menu">
+        <summary class="btn btn-icon" aria-label="Mais opções">
+          <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#icon-menu"></use></svg>
+        </summary>
+        <div class="app-menu-panel">
+          <button id="camera-btn" type="button" class="btn">
+            <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#icon-camera"></use></svg>
+            Câmera
+          </button>
+          <button id="calibrate-btn" type="button" class="btn">
+            <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#icon-calibrate"></use></svg>
+            Calibrar
+          </button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage">
+      <div class="stage-toolbar stage-toolbar--desktop">
+        <button id="camera-btn-desktop" type="button" class="btn" data-sync-camera>
+          <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#icon-camera"></use></svg>
+          Câmera
+        </button>
+        <button id="calibrate-btn-desktop" type="button" class="btn" data-sync-calibrate>
+          <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#icon-calibrate"></use></svg>
+          Calibrar
+        </button>
+      </div>
+
+      <div class="video-stage">
+        <div class="frame-wrap">
+          <img id="video" src="/stream" alt="Vídeo da câmera com detecções e linha de contagem" />
+        </div>
+      </div>
+
+      <div class="live-kpi-strip" aria-label="Resumo rápido">
+        <div class="kpi-card kpi-card-total">
+          <p id="accumulated-label-strip" class="kicker">Acumulado</p>
+          <p id="total-strip" class="total">0</p>
+        </div>
+        <div class="kpi-card">
+          <p id="label-in-strip" class="kicker">Direita → esquerda</p>
+          <p id="in-strip" class="figure in">0</p>
+        </div>
+        <div class="kpi-card">
+          <p id="label-out-strip" class="kicker">Esquerda → direita</p>
+          <p id="out-strip" class="figure out">0</p>
+        </div>
+      </div>
+
+      <div id="camera-modal" class="calib-modal" hidden role="dialog" aria-modal="true" aria-labelledby="camera-modal-title">
+        <div class="calib-panel camera-settings-panel">
+          <div class="modal-head">
+            <p id="camera-modal-title" class="kicker">Câmera RTSP</p>
+          </div>
+          <p id="camera-masked" class="note" hidden></p>
+          <label class="camera-url-field">
+            <span class="kicker">URL</span>
+            <input
+              id="camera-url"
+              type="url"
+              name="rtsp_url"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="rtsp://usuario:senha@IP:554/cam/realmonitor?channel=1&subtype=1"
+            />
+          </label>
+          <p class="note camera-hint">
+            Senha com caracteres especiais deve ir URL-encoded. Prefira <code>subtype=1</code> (stream extra).
+          </p>
+          <p id="camera-config-error" class="error" hidden></p>
+          <p id="camera-config-ok" class="note camera-ok" hidden></p>
+          <div class="calib-actions">
+            <button type="button" id="camera-cancel" class="btn btn-ghost">Fechar</button>
+            <button id="camera-save" type="button" class="btn btn-primary">Conectar</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="calib-modal" class="calib-modal" hidden role="dialog" aria-modal="true" aria-labelledby="calib-modal-title">
+        <div class="calib-panel">
+          <div class="modal-head">
+            <p id="calib-modal-title" class="kicker">Calibração da via</p>
+          </div>
+          <p id="calib-warn" class="note" hidden></p>
+          <p id="calib-error" class="error" hidden></p>
+          <div class="calib-stage">
+            <img id="calib-img" alt="Snapshot para calibração" />
+            <canvas id="calib-canvas"></canvas>
+          </div>
+          <p class="calib-hint">
+            Arraste os cantos para marcar só a área da via. O sentido (D→E / E→D) é detectado pelo
+            movimento de cada veículo dentro dessa área — não é preciso dividir faixas.
+          </p>
+          <p class="calib-hint">
+            Os pontos laranja medem a escala: coloque-os na direção do fluxo e informe a distância
+            real entre eles (em metros) para o dashboard exibir velocidade em km/h.
+          </p>
+          <label class="calib-scale-field">
+            <span class="kicker">Distância entre os pontos (m)</span>
+            <input
+              id="calib-distance-m"
+              type="number"
+              min="0.1"
+              step="0.1"
+              value="10"
+              inputmode="decimal"
+            />
+          </label>
+          <div class="calib-actions">
+            <button type="button" id="calib-cancel" class="btn btn-ghost">Voltar ao vídeo</button>
+            <button type="button" id="calib-save" class="btn btn-primary">Salvar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <p id="error" class="error" hidden></p>
+
+      <div class="panel-hero split-desktop">
+        <p id="accumulated-label" class="kicker">Acumulado</p>
+        <p id="total" class="total">0</p>
+        <p class="total-label">veículos</p>
+
+        <div class="split">
+          <div>
+            <p id="label-in" class="kicker">Direita → esquerda</p>
+            <p id="in" class="figure in">0</p>
+          </div>
+          <div>
+            <p id="label-out" class="kicker">Esquerda → direita</p>
+            <p id="out" class="figure out">0</p>
+          </div>
+        </div>
+      </div>
+
+      <details class="panel-block" open>
+        <summary>Por classe</summary>
+        <ul id="classes" class="classes"></ul>
+      </details>
+
+      <details class="panel-block" open>
+        <summary>Via agora</summary>
+        <div class="traffic-grid">
+          <div class="traffic-stat">
+            <p class="kicker">Na via</p>
+            <p id="traffic-vehicles" class="meta">—</p>
+          </div>
+          <div class="traffic-stat">
+            <p class="kicker">Parados</p>
+            <p id="traffic-stopped" class="meta">—</p>
+          </div>
+          <div class="traffic-stat">
+            <p class="kicker">Vel. média</p>
+            <p id="traffic-speed" class="meta">—</p>
+          </div>
+          <div class="traffic-stat">
+            <p class="kicker">Congestão</p>
+            <p id="traffic-congestion" class="meta">—</p>
+          </div>
+        </div>
+      </details>
+
+      <details class="panel-block" open>
+        <summary>Últimas passagens</summary>
+        <p id="recent-empty" class="recent-empty" hidden>Nenhuma passagem registrada ainda.</p>
+        <ul id="recent" class="recent"></ul>
+      </details>
+
+      <details class="panel-block panel-block--tech">
+        <summary>Técnico</summary>
+        <section class="status">
+          <div>
+            <p class="kicker">Processamento</p>
+            <p id="fps" class="meta">—</p>
+          </div>
+          <div>
+            <p class="kicker">Latência</p>
+            <p id="latency" class="meta">—</p>
+          </div>
+          <div>
+            <p class="kicker">Dispositivo</p>
+            <p id="device" class="meta">—</p>
+          </div>
+        </section>
+      </details>
+    </aside>
+  </main>
+
+  <nav class="app-tabbar" aria-label="Navegação principal">
+    <a class="is-active" href="/live" aria-current="page">
+      <svg class="icon icon--lg" aria-hidden="true"><use href="/static/icons.svg#icon-live"></use></svg>
+      Ao vivo
+    </a>
+    <a href="/dashboard">
+      <svg class="icon icon--lg" aria-hidden="true"><use href="/static/icons.svg#icon-chart"></use></svg>
+      Dashboard
+    </a>
+  </nav>
+
+  <script>
+    (() => {
+      const mobileCam = document.getElementById("camera-btn");
+      const mobileCal = document.getElementById("calibrate-btn");
+      const deskCam = document.getElementById("camera-btn-desktop");
+      const deskCal = document.getElementById("calibrate-btn-desktop");
+      deskCam?.addEventListener("click", () => mobileCam?.click());
+      deskCal?.addEventListener("click", () => mobileCal?.click());
+      if (window.matchMedia("(max-width: 640px)").matches) {
+        document.querySelector(".panel-block--tech")?.removeAttribute("open");
+      }
+    })();
+  </script>
+  <script src="/static/auth.js"></script>
+  <script src="/static/calibration.js"></script>
+  <script src="/static/camera.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

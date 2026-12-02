@@ -1,0 +1,65 @@
+# URL RTSP opcional. Prioridade: config/camera.json (painel) > este campo > RTSP_URL no .env
+rtsp_url: ""
+
+# yolo11s.pt baixa sozinho na primeira execução. Troque por yolo11m.pt se couber na GPU.
+model: yolo11s.pt
+
+# Caminho opcional de um engine TensorRT FP16. Vazio usa o modelo .pt.
+tensorrt_engine: ""
+
+# Classes COCO de veículos.
+vehicle_classes:
+  car: 2
+  motorcycle: 3
+  bus: 5
+  truck: 7
+
+# line: cruzamento de linha virtual. motion: deslocamento horizontal na via (ROI).
+counting:
+  mode: motion
+
+# Linha virtual em coordenadas normalizadas (0–1). y cresce para baixo.
+# Vertical: mesmo x nos dois pontos, y de 0 (topo) a 1 (base).
+# Com p1 no topo e p2 embaixo, o lado positivo fica à esquerda da linha.
+# As duas passagens contam: direita→esquerda e esquerda→direita.
+line:
+  p1: [0.50, 0.0]
+  p2: [0.50, 1.0]
+  label_in: "D→E"
+  label_out: "E→D"
+
+# true: soma os dois sentidos no total. false: só label_in (D→E).
+count_bidirectional: true
+
+# Frames estáveis do lado de origem antes de permitir nova contagem no mesmo sentido.
+line_rearm_frames: 20
+
+# ROI e limiares do modo motion (counting.mode: motion).
+motion:
+  roi: [0.05, 0.30, 0.95, 0.90]
+  label_in: "D→E"
+  label_out: "E→D"
+  min_displacement: 0.10
+  min_frames: 12
+  min_speed_px: 0.0
+  rearm_frames: 20
+  stale_frames: 90
+
+imgsz: 640
+conf: 0.35
+iou: 0.5
+device: 0
+half: true
+reconnect_sec: 2.0
+jpeg_quality: 80
+tracker: bytetrack.yaml
+
+analytics:
+  enabled: true
+  sample_interval_sec: 5
+  meters_per_pixel: null
+  # Passagens acima deste valor não gravam velocidade (outliers de tracker/calibração).
+  max_speed_kmh: 90
+  congestion:
+    occupancy_high: 8
+    speed_low_px_s: 15

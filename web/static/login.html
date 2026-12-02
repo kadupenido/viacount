@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Entrar — ViaCount</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="/static/theme.js"></script>
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <div class="auth-card">
+      <a class="auth-brand" href="/" aria-label="Voltar à página inicial">
+        <span class="brand-mark">Via</span>
+        <span class="auth-card-title">Entrar</span>
+      </a>
+      <p class="meta auth-card-sub">Use o usuário e a senha configurados no servidor.</p>
+
+      <form id="login-form" class="auth-form" novalidate>
+        <label class="auth-field">
+          <span class="kicker">Usuário</span>
+          <input
+            id="login-user"
+            name="username"
+            type="text"
+            autocomplete="username"
+            required
+            autocapitalize="off"
+            spellcheck="false"
+          />
+        </label>
+        <label class="auth-field">
+          <span class="kicker">Senha</span>
+          <input
+            id="login-pass"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+          />
+        </label>
+        <p id="login-error" class="auth-error" hidden role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+      </form>
+
+      <p class="auth-foot meta">
+        <a href="/">Voltar</a>
+      </p>
+    </div>
+  </main>
+  <script src="/static/login.js"></script>
+</body>
+</html>
