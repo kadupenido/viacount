@@ -1,8 +1,8 @@
 # URL RTSP opcional. Prioridade: config/camera.json (painel) > este campo > RTSP_URL no .env
 rtsp_url: ""
 
-# yolo11s.pt baixa sozinho na primeira execução. Troque por yolo11m.pt se couber na GPU.
-model: yolo11s.pt
+# CPU / i3: yolo11n + imgsz baixo. GPU: yolo11s.pt ou yolo11m.pt e imgsz 640.
+model: yolo11n.pt
 
 # Caminho opcional de um engine TensorRT FP16. Vazio usa o modelo .pt.
 tensorrt_engine: ""
@@ -45,13 +45,13 @@ motion:
   rearm_frames: 20
   stale_frames: 90
 
-imgsz: 640
-conf: 0.35
+imgsz: 320
+conf: 0.4
 iou: 0.5
-device: 0
-half: true
+device: cpu
+half: false
 reconnect_sec: 2.0
-jpeg_quality: 80
+jpeg_quality: 60
 tracker: bytetrack.yaml
 
 analytics:

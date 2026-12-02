@@ -9,8 +9,6 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-viacount}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-viacount}
       POSTGRES_DB: ${POSTGRES_DB:-viacount}
-    ports:
-      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -35,7 +33,7 @@ services:
       CONFIG_PATH: /app/config/default.yaml
       DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://viacount:viacount@postgres:5432/viacount}
     ports:
-      - "${VIACOUNT_PORT:-8000}:8000"
+      - "${VIACOUNT_PORT:-8001}:8000"
     volumes:
       - ./config:/app/config
       - ./web/static:/app/web/static:ro
